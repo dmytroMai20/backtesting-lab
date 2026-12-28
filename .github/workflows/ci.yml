@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs for the same ref (e.g. new pushes to a PR branch).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build & test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Pin to the ADR-0001 portability floor (GCC >= 12 / Clang >= 17) so CI
+          # continuously proves the code still builds at the minimum supported
+          # compilers. The compiler is passed on the configure line to override
+          # the preset's plain clang++ / g++ without editing CMakePresets.json.
+          - name: clang
+            preset: ci-linux-clang
+            apt_packages: clang-17
+            cxx: clang++-17
+          - name: gcc
+            preset: ci-linux-gcc
+            apt_packages: g++-12
+            cxx: g++-12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake make ${{ matrix.apt_packages }}
+
+      - name: Report tool versions
+        run: |
+          cmake --version
+          "${{ matrix.cxx }}" --version
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }} --output-on-failure
+
+  format-check:
+    name: clang-format check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Pin the exact clang-format version used to format the tree (Homebrew LLVM
+      # 23.1.8, ADR-0001 D4). The PyPI wheel is built from the same LLVM 23.1.8
+      # source tag, so formatting behaviour matches and avoids cross-version false
+      # diffs. A missing pin would fail loudly here rather than flake silently.
+      - name: Install clang-format
+        run: pip install "clang-format==23.1.8"
+
+      - name: Report clang-format version
+        run: clang-format --version
+
+      - name: Check formatting
+        run: |
+          files=$(git ls-files 'include/bt/*.hpp' 'include/bt/*.h' \
+            'src/*.cpp' 'src/*.cc' 'src/*.cxx' 'src/*.hpp' 'src/*.h' \
+            'tests/*.cpp' 'tests/*.cc' 'tests/*.cxx' 'tests/*.hpp' 'tests/*.h')
+          if [ -z "$files" ]; then
+            echo "No tracked C++ sources found to check." >&2
+            exit 1
+          fi
+          echo "$files"
+          echo "$files" | xargs clang-format --dry-run -Werror --style=file
