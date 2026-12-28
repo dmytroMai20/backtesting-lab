@@ -1,0 +1,50 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "description": "Common settings shared by all configure presets. Platform-specific and sanitizer presets (added in later milestone-0 steps) inherit from this.",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Unix Makefiles",
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "dev-macos",
+      "inherits": "base",
+      "displayName": "Dev (macOS, Homebrew LLVM, Debug)",
+      "description": "Primary macOS development preset. Pins the keg-only Homebrew LLVM toolchain by absolute path (see ADR-0001 D4).",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "/opt/homebrew/opt/llvm/bin/clang++"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "dev-macos",
+      "configurePreset": "dev-macos",
+      "displayName": "Dev (macOS) build"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "dev-macos",
+      "configurePreset": "dev-macos",
+      "displayName": "Dev (macOS) test",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
