@@ -1,0 +1,29 @@
+# Scoped, warnings-first static analysis (ADR-0001 D5).
+# WarningsAsErrors is intentionally empty and clang-tidy is NOT wired into the
+# CMake build; it is run as a standalone check. HeaderFilterRegex restricts
+# analysis to our own headers (include/bt), excluding GoogleTest and _deps.
+#
+# Disabled checks and rationale:
+#   modernize-use-trailing-return-type  - stylistic, fights our convention.
+#   readability-identifier-length        - rejects short locals (e.g. `v`).
+#   *-magic-numbers                       - too noisy for trivial/test code.
+#   cppcoreguidelines-avoid-non-const-global-variables - GoogleTest macros.
+#   cppcoreguidelines-pro-type-vararg / pro-bounds-*   - trip on gtest macros.
+#   readability-identifier-naming         - naming not yet pinned this milestone.
+Checks: >
+  bugprone-*,
+  cppcoreguidelines-*,
+  performance-*,
+  modernize-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-identifier-naming,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic
+WarningsAsErrors: ''
+HeaderFilterRegex: 'include/bt/.*'
