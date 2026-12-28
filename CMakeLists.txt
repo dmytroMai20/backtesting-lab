@@ -9,11 +9,11 @@ add_library(backtesting_engine STATIC
 # Namespaced alias so consumers link bt::backtesting_engine.
 add_library(bt::backtesting_engine ALIAS backtesting_engine)
 
-# C++20 required, no compiler extensions. Set as target properties / compile
+# C++23 required, no compiler extensions. Set as target properties / compile
 # feature rather than globally so the standard travels with the target.
-target_compile_features(backtesting_engine PUBLIC cxx_std_20)
+target_compile_features(backtesting_engine PUBLIC cxx_std_23)
 set_target_properties(backtesting_engine PROPERTIES
-    CXX_STANDARD 20
+    CXX_STANDARD 23
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
 )
