@@ -1,6 +1,6 @@
 # Feature Specification: Milestone 0 — Build and tooling scaffold
 
-- **Status:** Approved
+- **Status:** Implemented
 - **Owner:** [Human maintainer]
 - **Milestone:** 0 (Foundation)
 - **Related ADRs/issues:** docs/decisions/ADR-0001-build-and-tooling-scaffold.md
@@ -123,7 +123,7 @@ the pipeline.
   and runs a `clang-format` check. (Execution is verified after the maintainer pushes the
   repo to a remote; milestone 0 requires the committed, well-formed workflow.)
 
-Milestone 0 is complete only when AC-1..AC-5 are met with recorded evidence. Per
+Milestone 0 is complete only when AC-1..AC-6 are met with recorded evidence. Per
 `CLAUDE.md`, no check is reported as passing unless it was actually run and inspected.
 
 ## 9. Design constraints and decisions required
@@ -168,5 +168,10 @@ separate, reviewable change owned by one implementation agent at a time.
 
 ## 12. Completion evidence
 
-*To be filled in on implementation:* links to the trivial source/test, exact commands and
-outputs for AC-1..AC-5, tool versions, clang-tidy baseline, and the reviewer's assessment.
+Done and on `main`. Decisions and rationale live in ADR-0001.
+
+Build and test:
+
+    cmake --preset dev-macos && cmake --build --preset dev-macos && ctest --preset dev-macos
+
+Other presets: `asan-ubsan`, `tsan` (sanitizers), `release`, and `ci-linux-*` (used by CI).

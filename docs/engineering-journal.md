@@ -85,3 +85,23 @@ Commits, issues, ADRs, specs, papers, datasets, benchmark output.
 
 Add newest entries below this index, or maintain links here as the journal grows.
 
+- 2026-12-28 — Milestone 0: build and tooling scaffold (Draft — needs my review)
+
+---
+
+### 2026-12-28 — Milestone 0: build and tooling scaffold
+
+**Status:** Draft — needs my review
+
+**What & why:** Built the project foundation — CMake + presets, GoogleTest, clang-format/tidy,
+ASan+UBSan and TSan presets, Linux CI. Key picks: CMake (ecosystem + pybind11 fit),
+FetchContent (one dependency, no extra tooling), Homebrew LLVM Clang (Apple Clang lags on
+C++20). Full rationale in ADR-0001.
+
+**Gotchas worth remembering:** Homebrew LLVM is keg-only (tools off PATH → presets pin
+absolute paths); clangd needs a `.clangd` pointing at the build dir; GoogleTest's CMake
+declares `C`, so a C compiler is detected even in a CXX-only project; clang-format output is
+version-sensitive, so CI pins the exact version.
+
+**What I learned / would do differently:** _(to complete personally)_
+
