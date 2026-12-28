@@ -1,0 +1,13 @@
+# LLVM base style (ADR-0001 D5). Explicit keys below are stated to pin the
+# behaviour we rely on and to stay consistent with .editorconfig (2-space
+# indent, LF). Unstated options follow the LLVM defaults.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+ColumnLimit: 80
+IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+PointerAlignment: Left
+SortIncludes: CaseInsensitive
+IncludeBlocks: Preserve
