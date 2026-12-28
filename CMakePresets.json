@@ -9,7 +9,7 @@
     {
       "name": "base",
       "hidden": true,
-      "description": "Common settings shared by all configure presets. Platform-specific and sanitizer presets (added in later milestone-0 steps) inherit from this.",
+      "description": "Common settings shared by all configure presets. Platform-specific and sanitizer presets inherit from this.",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "generator": "Unix Makefiles",
       "cacheVariables": {
@@ -20,13 +20,74 @@
       }
     },
     {
-      "name": "dev-macos",
+      "name": "macos-base",
+      "hidden": true,
       "inherits": "base",
+      "description": "macOS-local base. Pins the keg-only Homebrew LLVM toolchain by absolute path (see ADR-0001 D4). The dev and sanitizer/release presets that run on this machine inherit from here.",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "/opt/homebrew/opt/llvm/bin/clang++"
+      }
+    },
+    {
+      "name": "dev-macos",
+      "inherits": "macos-base",
       "displayName": "Dev (macOS, Homebrew LLVM, Debug)",
-      "description": "Primary macOS development preset. Pins the keg-only Homebrew LLVM toolchain by absolute path (see ADR-0001 D4).",
+      "description": "Primary macOS development preset (Debug).",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "inherits": "macos-base",
+      "displayName": "ASan+UBSan (macOS, Debug)",
+      "description": "Debug build instrumented with AddressSanitizer and UndefinedBehaviorSanitizer. Flags applied to compile and link so the whole build, including the test binary, is instrumented. Mutually incompatible with TSan; never combine.",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_COMPILER": "/opt/homebrew/opt/llvm/bin/clang++"
+        "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -g",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined"
+      }
+    },
+    {
+      "name": "tsan",
+      "inherits": "macos-base",
+      "displayName": "TSan (macOS, Debug)",
+      "description": "Debug build instrumented with ThreadSanitizer. Separate from ASan+UBSan by design (mutually incompatible). Flags applied to compile and link.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer -g",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=thread"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "macos-base",
+      "displayName": "Release (macOS)",
+      "description": "Optimised Release build with no sanitizers. Used later for benchmarks.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "ci-linux-clang",
+      "inherits": "base",
+      "displayName": "CI Linux (Clang, Debug)",
+      "description": "Linux CI preset using the system Clang. Not expected to run on the macOS dev machine.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "ci-linux-gcc",
+      "inherits": "base",
+      "displayName": "CI Linux (GCC, Debug)",
+      "description": "Linux CI preset using the system GCC. Not expected to run on the macOS dev machine.",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "g++"
       }
     }
   ],
@@ -35,6 +96,31 @@
       "name": "dev-macos",
       "configurePreset": "dev-macos",
       "displayName": "Dev (macOS) build"
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan",
+      "displayName": "ASan+UBSan build"
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "displayName": "TSan build"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "displayName": "Release build"
+    },
+    {
+      "name": "ci-linux-clang",
+      "configurePreset": "ci-linux-clang",
+      "displayName": "CI Linux (Clang) build"
+    },
+    {
+      "name": "ci-linux-gcc",
+      "configurePreset": "ci-linux-gcc",
+      "displayName": "CI Linux (GCC) build"
     }
   ],
   "testPresets": [
@@ -42,6 +128,38 @@
       "name": "dev-macos",
       "configurePreset": "dev-macos",
       "displayName": "Dev (macOS) test",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "configurePreset": "asan-ubsan",
+      "displayName": "ASan+UBSan test",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "displayName": "TSan test",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ci-linux-clang",
+      "configurePreset": "ci-linux-clang",
+      "displayName": "CI Linux (Clang) test",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ci-linux-gcc",
+      "configurePreset": "ci-linux-gcc",
+      "displayName": "CI Linux (GCC) test",
       "output": {
         "outputOnFailure": true
       }
