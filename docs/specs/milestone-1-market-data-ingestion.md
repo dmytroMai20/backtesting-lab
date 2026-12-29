@@ -1,6 +1,6 @@
 # Feature Specification: Milestone 1 — Market-data ingestion & normalisation
 
-- **Status:** Draft
+- **Status:** Approved
 - **Owner:** [Human maintainer]
 - **Milestone:** 1
 - **Related ADRs/issues:** ADR-0003 (event model, numeric & clock representation),

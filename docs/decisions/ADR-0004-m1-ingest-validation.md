@@ -1,6 +1,6 @@
 # ADR-0004: M1 ingestion trust boundary, malformed-data policy & gzip dependency
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Decision owner:** [Human maintainer]
 - **Related:** docs/specs/milestone-1-market-data-ingestion.md, ADR-0003

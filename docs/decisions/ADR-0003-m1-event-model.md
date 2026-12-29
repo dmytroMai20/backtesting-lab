@@ -1,6 +1,6 @@
 # ADR-0003: M1 normalised event model, numeric & clock representation
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Decision owner:** [Human maintainer]
 - **Related:** docs/specs/milestone-1-market-data-ingestion.md, ADR-0004
