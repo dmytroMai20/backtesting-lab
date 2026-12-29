@@ -21,18 +21,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Pin to the ADR-0001 portability floor (GCC >= 12 / Clang >= 17) so CI
-          # continuously proves the code still builds at the minimum supported
-          # compilers. The compiler is passed on the configure line to override
-          # the preset's plain clang++ / g++ without editing CMakePresets.json.
+          # Use the runner's current default compilers (see ADR-0002). Pinning old
+          # fixed versions against a much newer runner libstdc++ caused C++23 build
+          # failures; matched-era toolchains avoid that. The compiler is passed on
+          # the configure line to override the preset's plain clang++ / g++.
           - name: clang
             preset: ci-linux-clang
-            apt_packages: clang-17 libc++-17-dev libc++abi-17-dev libunwind-17-dev
-            cxx: clang++-17
+            apt_packages: clang
+            cxx: clang++
           - name: gcc
             preset: ci-linux-gcc
-            apt_packages: g++-12
-            cxx: g++-12
+            apt_packages: g++
+            cxx: g++
     steps:
       - name: Checkout
         uses: actions/checkout@v4

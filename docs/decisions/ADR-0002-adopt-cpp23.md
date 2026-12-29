@@ -38,22 +38,23 @@ recorded in ADR-0001; all other ADR-0001 decisions stand.
 ## Consequences
 
 - Positive: explicit error handling without a dependency; access to C++23 library facilities.
-- Portability floor: `std::expected` is available in libstdc++ since **GCC 12** and libc++
-  since **LLVM 16** (CI pins Clang 17), so the existing floor holds. GCC 12 spells C++23 as
-  `-std=c++2b`; CMake's `cxx_std_23` handles the mapping.
 - Build: `cxx_std_23` / `CMAKE_CXX_STANDARD 23` across the library, tests and presets.
+- CI toolchain: CI builds with the runner's **current default GCC and Clang** rather than
+  fixed-pinned versions. The earlier pins (`g++-12` / `clang-17`) failed in C++23 mode
+  against the runner's much newer libstdc++ (GCC 15) — a compiler/stdlib era mismatch, not a
+  defect in our code. Matched-era toolchains avoid it, and this removed the need for a
+  libc++/libunwind workaround. Consequence: we no longer CI-enforce a fixed minimum compiler;
+  the minimum is documented, not gated. `std::expected` requires libstdc++ ≥ GCC 12 or
+  libc++ ≥ LLVM 16, so that is the de facto floor. Local macOS dev uses Homebrew Clang + libc++.
 - Risk: C++23 feature support is uneven across compilers; we currently rely only on
-  `std::expected`. If gaps surface, revisit raising the floor to GCC 13.
-- CI tests two self-consistent standard-library stacks: **GCC + libstdc++** and
-  **Clang + libc++** (`-stdlib=libc++`). The Clang-with-libstdc++ combination is avoided in
-  C++23 mode because a recent runner libstdc++ (GCC 15) fails to compile under Clang 17;
-  libc++ matches our macOS dev toolchain, which already builds clean.
+  `std::expected`. If an older compiler must be supported later, pin it explicitly and solve
+  its stdlib pairing then.
 
 ## Verification
 
 Build and tests green under C++23 locally (`dev-macos`) and in CI (`ci-linux-gcc`,
-`ci-linux-clang` at the g++-12 / clang++-17 floor), plus a check that `std::expected`
-compiles with the pinned toolchain.
+`ci-linux-clang` using the runner's default compilers), plus a check that `std::expected`
+compiles with the toolchain.
 
 ## Open questions
 

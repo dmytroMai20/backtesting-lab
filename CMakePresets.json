@@ -74,12 +74,10 @@
       "name": "ci-linux-clang",
       "inherits": "base",
       "displayName": "CI Linux (Clang, Debug)",
-      "description": "Linux CI preset using the system Clang with libc++. libc++ avoids the Clang+libstdc++ C++23 incompatibility on recent runners (see ADR-0002). Not expected to run on the macOS dev machine.",
+      "description": "Linux CI preset using the runner's default Clang (see ADR-0002). Not expected to run on the macOS dev machine.",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_CXX_FLAGS": "-stdlib=libc++",
-        "CMAKE_EXE_LINKER_FLAGS": "-stdlib=libc++"
+        "CMAKE_CXX_COMPILER": "clang++"
       }
     },
     {
