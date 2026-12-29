@@ -28,10 +28,7 @@ Only M0/M1 are specified; M2–M5 are a roadmap, each needs its own design doc b
 ## M1 steps
 
 1. ✅ Event model + strong types + unit tests.
-2. 🚧 `ByteSource` + `ByteReader` (big-endian / 48-bit field readers).
-   - Approach agreed; tests written (`tests/byte_io_test.cpp`, not yet wired into CMake);
-     **next: implement `include/bt/byte_source.hpp` + `byte_reader.hpp` to pass them**, then
-     wire the test target.
+2. ✅ `ByteSource` + `ByteReader` (big-endian / 48-bit field readers) + tests.
 3. Framer (BinaryFILE 2-byte length prefix) + truncation handling.
 4. Decoder + Normaliser/Validator for the in-scope messages; malformed policy + diagnostics.
 5. Symbol filter (`stock_locate`) + ordering/monotonicity checks.
@@ -40,6 +37,6 @@ Only M0/M1 are specified; M2–M5 are a roadmap, each needs its own design doc b
 
 ## Resume here
 
-On branch `market-data-ingestion`. Current step: **M1 step 2 (ByteSource/ByteReader)** —
-tests are written and under review; implementation is the next action. The API is specified in
-the step-3 proposal and mirrored in `tests/byte_io_test.cpp`.
+On branch `market-data-ingestion`. Next: **M1 step 3 — the Framer** (BinaryFILE 2-byte
+length prefix + truncation handling), built on `ByteSource`/`ByteReader`. Follow the
+test-first flow: agree the approach, write and approve tests, then implement.
