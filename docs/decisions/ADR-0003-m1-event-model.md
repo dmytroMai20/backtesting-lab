@@ -27,7 +27,8 @@ clock semantics are costly to change later, so they are decided here.
    `OrderRef` (`uint64`), `StockLocate` (`uint16`), `MatchNumber` (`uint64`). No floating
    point on the price/qty/identity path; **no tick-size normalisation in M1** (needs the stock
    directory and is an M2+ concern). Strong types prevent mixing (e.g. a locate where a ref is
-   expected) at zero runtime cost. Human-readable dollars are a derived, lossy view only.
+   expected) at zero runtime cost. Human-readable dollars are a derived, lossy view only. The
+   `Price` type encodes the NOII "no price" sentinel explicitly, not as a magic value.
 
 3. **Clock — one `ExchangeTimestamp` per event.** Nanoseconds since midnight (wire: 6-byte
    big-endian), modelled as a strong type, explicitly **not** an absolute `time_point` (no
@@ -54,7 +55,10 @@ clock semantics are costly to change later, so they are decided here.
 - Decoding must assemble big-endian / 48-bit fields explicitly (never `reinterpret_cast` the
   buffer); this is a known defect source and gets dedicated tests.
 
-## Open questions
+## Resolved / notes
 
-- Confirm exact per-message field sets/offsets against the official ITCH 5.0 spec.
-- Confirm `H`/`I` normalised field detail needed now vs. minimal.
+- H/I depth: **fully normalised** (maintainer decision; see spec FR-2).
+- Per-message field sets/offsets are verified against the in-repo official spec
+  (`docs/specs/NQTVITCHSpecification.pdf`) as each message is implemented. The common header
+  (`Type@0 · StockLocate@1 · Tracking@3 · Timestamp@5(6) · body@11`) and `Price(4)` are
+  already confirmed against it.

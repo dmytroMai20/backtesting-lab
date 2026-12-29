@@ -6,10 +6,12 @@
 - **Related ADRs/issues:** ADR-0003 (event model, numeric & clock representation),
   ADR-0004 (ingestion trust boundary, malformed policy & gzip dependency)
 
-> ITCH wire-format details below (field offsets, message lengths, the exact message-type
-> set) are from the NASDAQ TotalView-ITCH 5.0 specification and **must be verified against
-> the official specification document** before the corresponding tests become a contract.
-> Message-type codes are stated to orient the design, not as final truth.
+> The authoritative reference is the official spec committed at
+> `docs/specs/NQTVITCHSpecification.pdf`. The common header
+> (`Type@0 · StockLocate@1(2) · Tracking@3(2) · Timestamp@5(6) · body@11`), the 6-byte
+> ns-since-midnight timestamp, `Price(4)` (4 implied decimals), and the `S`/`H`/`I` layouts
+> are verified against it. Each remaining per-message body is verified against that PDF as it
+> is implemented, before its tests become a contract.
 
 ## 1. Problem and motivation
 
@@ -63,6 +65,9 @@ clock-domain conventions, and the trust-boundary discipline the rest of the proj
   spec): System Event `S`, Stock Directory `R`, Add Order `A`, Add Order w/ MPID `F`, Order
   Executed `E`, Order Executed w/ Price `C`, Order Cancel `X`, Order Delete `D`, Order Replace
   `U`, Trade `P`, Cross Trade `Q`, Broken Trade `B`, Stock Trading Action `H`, NOII `I`.
+  `H` and `I` are **fully normalised** (all fields): `H` → trading state (`H`/`P`/`Q`/`T`) +
+  reason; `I` → paired/imbalance shares, imbalance direction, far/near/current-reference
+  prices (with "no price" sentinel handling), cross type and price-variation indicator.
 - FR-3: All other known-but-unsupported and unknown message types are **decoded only enough to
   skip** (by declared length), **counted** in diagnostics, and never reinterpreted.
 - FR-4: Prices, shares, order references, locates and match numbers are represented as
@@ -132,6 +137,8 @@ implementation.
   normalised; the relationship is **not** resolved (that is M2).
 - 48-bit timestamp assembly (no native 48-bit type) — a dedicated test target.
 - Order/trade message for a `stock_locate` with no preceding `R` → validation finding (policy).
+- NOII (`I`) far/near/current-reference prices may carry a "no price" sentinel (per the spec's
+  Data Types notes) — represented explicitly via the `Price` strong type, not as a magic 0.
 
 ## 8. Testing and acceptance criteria
 
@@ -159,13 +166,13 @@ before they become a contract.
 Material decisions are captured in ADR-0003 (event model, numeric & clock representation) and
 ADR-0004 (trust boundary, malformed policy, gzip dependency), both **Proposed** pending
 approval. Settled scope choices (maintainer-approved during scoping): ITCH 5.0 BinaryFILE;
-ingest+normalise only; single symbol, single day; message set `S R A F E C X D U P Q B H I`;
-Strict default; `std::expected` error reporting (C++23, ADR-0002).
+ingest+normalise only; single symbol, single day; message set `S R A F E C X D U P Q B H I`
+with `H` and `I` **fully normalised**; Strict default; `std::expected` error reporting
+(C++23, ADR-0002); **`zlib`** for gzip streaming (ADR-0004).
 
-To confirm before implementation:
-- The ITCH wire-format facts (offsets/lengths/type set) against the official specification.
-- `zlib` as the gzip dependency vs. an alternative (ADR-0004).
-- Whether `H` (halts) / `I` (NOII) normalised fields are needed in full now or minimally.
+To confirm during implementation:
+- Each per-message body against `docs/specs/NQTVITCHSpecification.pdf` as it is built.
+- `zlib` acquisition: system `find_package(ZLIB)` vs. pinned FetchContent (ADR-0004).
 
 ## 10. Risks and limitations
 
