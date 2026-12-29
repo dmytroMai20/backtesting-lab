@@ -58,6 +58,9 @@ clock semantics are costly to change later, so they are decided here.
 ## Resolved / notes
 
 - H/I depth: **fully normalised** (maintainer decision; see spec FR-2).
+- Each wire enum has an explicit `Unknown = 0` engine sentinel (not a wire code) so a
+  default-constructed `Event` is valid and the decoder has a defined target for an unmapped
+  code, which the validator then rejects/counts (ADR-0004).
 - Per-message field sets/offsets are verified against the in-repo official spec
   (`docs/specs/NQTVITCHSpecification.pdf`) as each message is implemented. The common header
   (`Type@0 · StockLocate@1 · Tracking@3 · Timestamp@5(6) · body@11`) and `Price(4)` are
