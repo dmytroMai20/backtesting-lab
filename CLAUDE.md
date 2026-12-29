@@ -2,7 +2,7 @@
 
 ## Project goal
 
-Build a high-quality C++20 market-data replay and execution-simulation engine, with a Python research interface. Use it to study short-horizon market-microstructure signals and whether their predictive value survives realistic execution assumptions.
+Build a high-quality C++23 market-data replay and execution-simulation engine, with a Python research interface. Use it to study short-horizon market-microstructure signals and whether their predictive value survives realistic execution assumptions.
 
 The project has two equally important goals:
 
@@ -38,7 +38,7 @@ The human maintainer is the technical lead. Claude and subagents are collaborato
 
 ## C++ and data conventions
 
-- Target C++20. Use the repository's configured compiler and build presets; do not silently raise the language standard.
+- Target C++23 (adopted in ADR-0002). Use the repository's configured compiler and build presets; do not silently raise the language standard further.
 - Follow `.clang-format` and the project's `.clang-tidy` configuration when present. Do not invent conflicting local styles.
 - Prefer standard-library facilities and value semantics where appropriate.
 - Avoid owning raw pointers. Make ownership and borrowing visible in APIs.

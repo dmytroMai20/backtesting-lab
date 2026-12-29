@@ -1,6 +1,6 @@
 # backtesting-engine (Microstructure Lab)
 
-A C++20 market-data replay and execution-simulation engine for studying short-horizon
+A C++23 market-data replay and execution-simulation engine for studying short-horizon
 market-microstructure signals, with a planned Python research interface. The project values
 correct, deterministic, reproducible software and honest quantitative methodology equally.
 
@@ -22,7 +22,7 @@ the build system and first component land in upcoming steps. See
 
 ## Toolchain
 
-C++20, built with CMake + presets. Primary compiler: Homebrew LLVM Clang (keg-only, pinned
+C++23, built with CMake + presets. Primary compiler: Homebrew LLVM Clang (keg-only, pinned
 by absolute path); kept portable to GCC ≥ 12 for Linux CI. See
 [`docs/decisions/ADR-0001-build-and-tooling-scaffold.md`](docs/decisions/ADR-0001-build-and-tooling-scaffold.md).
 

@@ -4,6 +4,7 @@
 - **Date:** 2026-12-27
 - **Decision owner:** [Human maintainer]
 - **Related specs/issues:** docs/specs/milestone-0-scaffolding.md
+- **Superseded in part:** the C++20 language-standard choice is superseded by ADR-0002 (adopt C++23); all other decisions here stand.
 
 ## Context
 

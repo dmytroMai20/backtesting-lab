@@ -9,7 +9,7 @@ target_link_libraries(bt_smoke_test PRIVATE
     GTest::gtest_main
 )
 
-target_compile_features(bt_smoke_test PRIVATE cxx_std_20)
+target_compile_features(bt_smoke_test PRIVATE cxx_std_23)
 
 target_compile_options(bt_smoke_test PRIVATE
     -Wall -Wextra -Wpedantic -Werror

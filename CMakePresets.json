@@ -13,7 +13,7 @@
       "binaryDir": "${sourceDir}/build/${presetName}",
       "generator": "Unix Makefiles",
       "cacheVariables": {
-        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD": "23",
         "CMAKE_CXX_STANDARD_REQUIRED": "ON",
         "CMAKE_CXX_EXTENSIONS": "OFF",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
@@ -74,7 +74,7 @@
       "name": "ci-linux-clang",
       "inherits": "base",
       "displayName": "CI Linux (Clang, Debug)",
-      "description": "Linux CI preset using the system Clang. Not expected to run on the macOS dev machine.",
+      "description": "Linux CI preset using the runner's default Clang (see ADR-0002). Not expected to run on the macOS dev machine.",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "clang++"

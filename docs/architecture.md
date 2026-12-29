@@ -12,7 +12,7 @@ yet.** This section will be populated as components are designed and approved.
 
 ## Approved foundations
 
-- Language/standard: C++20.
+- Language/standard: C++23 (ADR-0002; raised from C++20 for `std::expected`).
 - Build/tooling: see [ADR-0001](decisions/ADR-0001-build-and-tooling-scaffold.md) and
   [milestone-0 spec](specs/milestone-0-scaffolding.md).
 - Naming: project `backtesting-engine`; library target `backtesting_engine`; C++ namespace
