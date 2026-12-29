@@ -21,6 +21,7 @@ Tests are written and approved before the production code they cover exists. Pre
 ## Test design principles
 
 - Test behaviour and contracts, not private implementation details.
+- Comment tests for readability (the exception to minimal comments): give each test a short intent comment and use `// arrange` / `// act` / `// assert` markers where they apply.
 - Cover normal cases, boundaries, malformed inputs, error paths and invariants.
 - Include regression tests for known defects.
 - Test deterministic replay and reproducibility where relevant.

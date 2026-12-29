@@ -67,6 +67,7 @@ The human maintainer is the technical lead. Claude and subagents are collaborato
 
 - Define expected behaviour and acceptance criteria before implementation.
 - Test-first: for non-trivial behaviour, write the tests and get them reviewed and approved BEFORE writing the production code they cover. Do not implement first and back-fill tests.
+- Test code is the exception to the minimal-comment rule: label each test with a short comment stating its intent (the behaviour/contract it checks), and structure bodies with `// arrange`, `// act`, `// assert` markers where they apply.
 - Never weaken, delete or alter an approved test merely to make an implementation pass. Explain the issue and ask for review if a test appears incorrect.
 - Every bug fix should include a regression test where practical.
 - Test boundaries, invalid inputs, error paths, invariants and deterministic behaviour—not only happy paths.
