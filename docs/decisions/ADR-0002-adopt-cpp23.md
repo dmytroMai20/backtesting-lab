@@ -44,6 +44,10 @@ recorded in ADR-0001; all other ADR-0001 decisions stand.
 - Build: `cxx_std_23` / `CMAKE_CXX_STANDARD 23` across the library, tests and presets.
 - Risk: C++23 feature support is uneven across compilers; we currently rely only on
   `std::expected`. If gaps surface, revisit raising the floor to GCC 13.
+- CI tests two self-consistent standard-library stacks: **GCC + libstdc++** and
+  **Clang + libc++** (`-stdlib=libc++`). The Clang-with-libstdc++ combination is avoided in
+  C++23 mode because a recent runner libstdc++ (GCC 15) fails to compile under Clang 17;
+  libc++ matches our macOS dev toolchain, which already builds clean.
 
 ## Verification
 
