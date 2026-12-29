@@ -151,7 +151,7 @@ struct BrokenTrade {
   friend bool operator==(const BrokenTrade&, const BrokenTrade&) = default;
 };
 
-// "H" Stock Trading Action (fully normalised)
+// "H" Stock Trading Action
 struct StockTradingAction {
   Stock stock;
   TradingState trading_state{};
@@ -162,7 +162,7 @@ struct StockTradingAction {
                          const StockTradingAction&) = default;
 };
 
-// "I" NOII (fully normalised)
+// "I" NOII
 struct Noii {
   CrossShares paired_shares;
   CrossShares imbalance_shares;
@@ -177,8 +177,8 @@ struct Noii {
   friend bool operator==(const Noii&, const Noii&) = default;
 };
 
-// Normalised event: common header plus a typed body (one variant alternative
-// per in-scope message). Self-contained value; safely outlives the byte buffer.
+// Common header plus a typed body. Self-contained value: safely outlives the
+// source byte buffer.
 struct Event {
   EventHeader header;
   std::variant<SystemEvent, StockDirectory, AddOrder, AddOrderWithMpid,

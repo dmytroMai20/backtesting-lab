@@ -9,14 +9,12 @@
 // rejects or counts (ADR-0004).
 namespace bt {
 
-// Add Order / Trade buy-sell indicator.
 enum class Side : char {
   Unknown = 0,
   Buy = 'B',
   Sell = 'S',
 };
 
-// System Event message event codes.
 enum class SystemEventCode : char {
   Unknown = 0,
   StartOfMessages = 'O',
@@ -27,7 +25,6 @@ enum class SystemEventCode : char {
   EndOfMessages = 'C',
 };
 
-// Stock Trading Action trading state.
 enum class TradingState : char {
   Unknown = 0,
   Halted = 'H',
@@ -36,7 +33,6 @@ enum class TradingState : char {
   Trading = 'T',
 };
 
-// NOII imbalance direction.
 enum class ImbalanceDirection : char {
   Unknown = 0,
   BuyImbalance = 'B',
@@ -75,7 +71,6 @@ enum class PriceVariationIndicator : char {
   CannotBeCalculated = ' ',
 };
 
-// Order Executed With Price printable flag.
 enum class Printable : char {
   Unknown = 0,
   No = 'N',

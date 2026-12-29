@@ -11,8 +11,7 @@
 // Raw exchange units only: no floating point, no tick-size conversion.
 namespace bt {
 
-// Zero-overhead integer wrapper. The Tag makes each alias a distinct type, so
-// values are not implicitly interchangeable (e.g. a locate for a ref).
+// Phantom Tag makes each alias a distinct type (no implicit interchange).
 template <typename Tag, typename Rep> struct StrongInteger {
   Rep value{};
 
@@ -28,8 +27,7 @@ using MatchNumber = StrongInteger<struct MatchNumberTag, std::uint64_t>;
 using StockLocate = StrongInteger<struct StockLocateTag, std::uint16_t>;
 using TrackingNumber = StrongInteger<struct TrackingNumberTag, std::uint16_t>;
 
-// 8-byte wire share counts: Cross Trade shares, NOII paired/imbalance shares.
-// Distinct from the 4-byte order Shares to avoid narrowing the wire value.
+// 8-byte wire shares (Cross Trade, NOII); wider than Shares to avoid narrowing.
 using CrossShares = StrongInteger<struct CrossSharesTag, std::uint64_t>;
 
 // Nanoseconds since midnight (wire: 48-bit big-endian). A time-of-day offset,
@@ -37,9 +35,8 @@ using CrossShares = StrongInteger<struct CrossSharesTag, std::uint64_t>;
 using ExchangeTimestamp =
     StrongInteger<struct ExchangeTimestampTag, std::uint64_t>;
 
-// Price(4): integer in 1/10000 dollar, raw as on the wire. int64 backing gives
-// headroom. Carries an explicit "no price" state for absent NOII prices; the
-// absence is a named factory, not a magic value.
+// Price(4): integer in 1/10000 dollar, raw as on the wire. Carries an explicit
+// "no price" state (named factory, not a magic value) for absent NOII prices.
 class Price {
 public:
   using Rep = std::int64_t;
@@ -76,7 +73,6 @@ template <std::size_t N> struct FixedAscii {
     return std::string_view{data.data(), N};
   }
 
-  // The symbol with trailing spaces removed; viewing only, allocates nothing.
   [[nodiscard]] constexpr std::string_view trimmed() const noexcept {
     std::size_t len = N;
     while (len > 0 && data[len - 1] == ' ') {
@@ -89,8 +85,8 @@ template <std::size_t N> struct FixedAscii {
   friend auto operator<=>(const FixedAscii&, const FixedAscii&) = default;
 };
 
-using Stock = FixedAscii<8>; // 8-byte stock symbol
-using Mpid = FixedAscii<4>;  // 4-byte market-participant attribution
+using Stock = FixedAscii<8>;
+using Mpid = FixedAscii<4>;
 
 } // namespace bt
 

@@ -15,8 +15,6 @@ namespace {
 
 using namespace bt;
 
-// --- StrongInteger -----------------------------------------------------------
-
 TEST(StrongInteger, StoresAndRetrievesValue) {
   Shares s{100};
   EXPECT_EQ(s.value, 100u);
@@ -41,7 +39,6 @@ TEST(StrongInteger, EqualityAndOrdering) {
   EXPECT_EQ((Shares{2} <=> Shares{2}), std::strong_ordering::equal);
 }
 
-// Distinct tags make distinct types: the whole point of the strong wrapper.
 static_assert(!std::is_same_v<Shares, OrderRef>);
 static_assert(!std::is_convertible_v<Shares, OrderRef>);
 static_assert(!std::is_convertible_v<OrderRef, Shares>);
@@ -52,8 +49,6 @@ static_assert(!std::is_convertible_v<StockLocate, TrackingNumber>);
 static_assert(!std::is_convertible_v<TrackingNumber, StockLocate>);
 static_assert(!std::is_convertible_v<MatchNumber, OrderRef>);
 static_assert(!std::is_convertible_v<ExchangeTimestamp, OrderRef>);
-
-// --- Price -------------------------------------------------------------------
 
 TEST(Price, DefaultIsAbsent) {
   Price p;
@@ -71,7 +66,6 @@ TEST(Price, FromRawHasValueAndRoundTrips) {
   EXPECT_EQ(zero.raw(), 0);
 }
 
-// Absence must be distinct from a present price of zero.
 TEST(Price, NoneIsDistinctFromZero) {
   EXPECT_NE(Price::none(), Price::from_raw(0));
   EXPECT_FALSE(Price::none() == Price::from_raw(0));
@@ -85,8 +79,6 @@ TEST(Price, EqualityAndOrdering) {
 }
 
 static_assert(std::is_same_v<Price::Rep, std::int64_t>);
-
-// --- FixedAscii / Stock / Mpid ----------------------------------------------
 
 static_assert(sizeof(Stock) == 8);
 static_assert(sizeof(Mpid) == 4);
@@ -111,7 +103,7 @@ TEST(FixedAscii, ViewIsExactlyNChars) {
 }
 
 TEST(FixedAscii, TrimmedNoPadding) {
-  Stock s = stock_from("ABCDEFGH"); // fills all 8 slots, no trailing space
+  Stock s = stock_from("ABCDEFGH");
   EXPECT_EQ(s.trimmed(), "ABCDEFGH");
   EXPECT_EQ(s.trimmed().size(), 8u);
 }
@@ -128,7 +120,7 @@ TEST(FixedAscii, TrimmedAllSpacesIsEmpty) {
 }
 
 TEST(FixedAscii, TrimmedKeepsEmbeddedSpace) {
-  Stock s = stock_from("A B"); // "A B     "
+  Stock s = stock_from("A B");
   EXPECT_EQ(s.trimmed(), "A B");
   EXPECT_EQ(s.trimmed().size(), 3u);
 }
@@ -139,8 +131,6 @@ TEST(FixedAscii, Equality) {
   // Trailing padding is part of the stored value; only trimmed() ignores it.
   EXPECT_NE(stock_from("AAPL"), stock_from("AAPLX"));
 }
-
-// --- Enums: underlying char must equal the ITCH ASCII code -------------------
 
 static_assert(std::is_same_v<std::underlying_type_t<Side>, char>);
 
@@ -178,21 +168,17 @@ static_assert(static_cast<char>(PriceVariationIndicator::TenToTwentyPct) ==
               'A');
 static_assert(static_cast<char>(PriceVariationIndicator::ThirtyPctOrGreater) ==
               'C');
-// The sentinel: <Space> means "cannot be calculated".
 static_assert(static_cast<char>(PriceVariationIndicator::CannotBeCalculated) ==
               ' ');
 
 static_assert(static_cast<char>(Printable::No) == 'N');
 static_assert(static_cast<char>(Printable::Yes) == 'Y');
 
-// A runtime touch so the enum coverage shows as an executed test too.
 TEST(Enums, UnderlyingCodesAreAscii) {
   EXPECT_EQ(static_cast<char>(Side::Buy), 'B');
   EXPECT_EQ(static_cast<char>(PriceVariationIndicator::CannotBeCalculated),
             ' ');
 }
-
-// --- EventHeader -------------------------------------------------------------
 
 TEST(EventHeader, EqualityAndInequality) {
   EventHeader a{ExchangeTimestamp{1000}, StockLocate{7}, TrackingNumber{3}};
@@ -209,8 +195,6 @@ TEST(EventHeader, EqualityAndInequality) {
   EXPECT_NE(a, diff_locate);
   EXPECT_NE(a, diff_track);
 }
-
-// --- Body structs: value construction + equality/inequality ------------------
 
 TEST(Bodies, SystemEvent) {
   SystemEvent a{SystemEventCode::StartOfMarketHours};
@@ -395,8 +379,6 @@ TEST(Bodies, Noii) {
   EXPECT_NE(a, d);
 }
 
-// --- Event envelope ----------------------------------------------------------
-
 static_assert(std::variant_size_v<decltype(Event::body)> == 14);
 static_assert(std::is_copy_constructible_v<Event>);
 static_assert(std::is_copy_assignable_v<Event>);
@@ -436,7 +418,6 @@ TEST(Event, CopyHasValueSemantics) {
   Event copy = original;
   EXPECT_EQ(copy, original);
 
-  // Mutating the copy must not touch the original.
   std::get<AddOrder>(copy.body).shares = Shares{200};
   EXPECT_NE(copy, original);
   EXPECT_EQ(std::get<AddOrder>(original.body).shares, Shares{100});
@@ -455,16 +436,13 @@ TEST(Event, EqualityComparesHeaderAndBody) {
   Event b{h, OrderDelete{OrderRef{1}}};
   EXPECT_EQ(a, b);
 
-  // Same body, different header.
   Event diff_header{{ExchangeTimestamp{2}, StockLocate{1}, TrackingNumber{1}},
                     OrderDelete{OrderRef{1}}};
   EXPECT_NE(a, diff_header);
 
-  // Same header, different body value.
   Event diff_body{h, OrderDelete{OrderRef{2}}};
   EXPECT_NE(a, diff_body);
 
-  // Same header, different active alternative.
   Event diff_alt{h, OrderCancel{OrderRef{1}, Shares{0}}};
   EXPECT_NE(a, diff_alt);
 }
