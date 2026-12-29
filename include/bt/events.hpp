@@ -8,8 +8,8 @@
 #include "bt/enums.hpp"
 #include "bt/types.hpp"
 
-// Normalised ITCH 5.0 event structs and the Event envelope (ADR-0003). One
-// struct per in-scope message body; the common header is held separately in
+// Normalised ITCH 5.0 event structs and the Event envelope (see M1 design doc).
+// One struct per in-scope message body; the common header is held separately in
 // Event, not duplicated per body. Offsets/lengths follow
 // docs/specs/NQTVITCHSpecification.pdf.
 namespace bt {

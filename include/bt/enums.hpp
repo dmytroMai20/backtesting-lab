@@ -6,7 +6,7 @@
 // the raw code is retrievable via the underlying value. `Unknown = 0` is an
 // engine sentinel (not a wire code): it makes default construction valid and is
 // the decoder's target for an unset or unmapped value, which the validator then
-// rejects or counts (ADR-0004).
+// rejects or counts (see M1 design doc).
 namespace bt {
 
 enum class Side : char {

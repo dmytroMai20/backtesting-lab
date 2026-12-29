@@ -7,7 +7,8 @@
 #include <cstdint>
 #include <string_view>
 
-// Strong scalar value types for the normalised ITCH 5.0 event model (ADR-0003).
+// Strong scalar value types for the normalised ITCH 5.0 event model (see M1
+// design doc).
 // Raw exchange units only: no floating point, no tick-size conversion.
 namespace bt {
 
