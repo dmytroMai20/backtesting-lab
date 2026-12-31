@@ -8,7 +8,14 @@
 #   readability-identifier-length        - rejects short locals (e.g. `v`).
 #   *-magic-numbers                       - too noisy for trivial/test code.
 #   cppcoreguidelines-avoid-non-const-global-variables - GoogleTest macros.
-#   cppcoreguidelines-pro-type-vararg / pro-bounds-*   - trip on gtest macros.
+#   cppcoreguidelines-pro-type-vararg / pro-bounds-*   - trip on gtest macros, and
+#     pro-bounds-constant-array-index flags normal runtime indexing (pervasive in
+#     the binary feed decoder).
+#   readability-uppercase-literal-suffix  - style pedantry (`1u` vs `1U`).
+#   cppcoreguidelines-pro-bounds-avoid-unchecked-container-access - flags normal
+#     operator[] on std::array/span (pervasive in the decoder and value types).
+#   modernize-use-designated-initializers - too aggressive for small value structs.
+#   readability-trailing-comma            - style pedantry on init lists.
 #   readability-identifier-naming         - naming not yet pinned this milestone.
 Checks: >
   bugprone-*,
@@ -24,6 +31,11 @@ Checks: >
   -cppcoreguidelines-avoid-non-const-global-variables,
   -cppcoreguidelines-pro-type-vararg,
   -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
-  -cppcoreguidelines-pro-bounds-pointer-arithmetic
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -readability-uppercase-literal-suffix,
+  -modernize-use-designated-initializers,
+  -readability-trailing-comma
 WarningsAsErrors: ''
 HeaderFilterRegex: 'include/bt/.*'

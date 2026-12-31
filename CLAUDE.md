@@ -17,6 +17,7 @@ The human maintainer is the technical lead. Claude and subagents are collaborato
 - Before implementing a non-trivial feature, inspect the repository and identify the relevant specification, interfaces, tests and ADRs.
 - If a specification is missing or ambiguous, stop and propose a concise set of questions or options. Do not silently fill important gaps.
 - Present material design choices with alternatives, trade-offs and a recommendation. Wait for explicit approval before adopting choices that change component boundaries, public APIs, data semantics, concurrency, persistence or execution assumptions.
+- For non-trivial work, follow this order: (1) propose the approach and agree it with the maintainer; (2) write the tests and get them reviewed and approved; (3) only then write production code to satisfy the approved tests.
 - Keep changes small, focused and reviewable. Avoid unrelated cleanup.
 - Do not commit, push, merge, delete branches, rewrite history or change repository settings unless explicitly asked.
 - Do not claim a command, test, benchmark or review passed unless it was actually run and its result inspected.
@@ -32,8 +33,8 @@ The human maintainer is the technical lead. Claude and subagents are collaborato
 5. Keep the core C++ engine independent of Python and research-library concerns. Python bindings are an adapter at a deliberate boundary.
 6. Keep market-data parsing, event normalisation, replay, order-book state, execution simulation, strategy interfaces and research analysis separate responsibilities.
 7. Treat determinism and reproducibility as first-class requirements.
-8. Record important architectural and modelling choices in an ADR under `docs/decisions/`.
-9. Use names and comments to explain intent. Comments should explain non-obvious reasoning, invariants or constraints rather than narrate each line.
+8. Record cross-cutting architectural choices in an ADR under `docs/decisions/`; capture per-feature design in a single lean doc under `docs/design/`.
+9. Use names and comments to explain intent. A comment is justified only to flag non-obvious reasoning, an invariant or constraint, or a spec/external reference a reviewer should know—never to narrate code or restate a name.
 10. Do not add a dependency without explaining why it is needed and what maintenance or build cost it introduces.
 
 ## C++ and data conventions
@@ -65,7 +66,8 @@ The human maintainer is the technical lead. Claude and subagents are collaborato
 ## Testing and verification
 
 - Define expected behaviour and acceptance criteria before implementation.
-- For non-trivial behaviour, design tests before or alongside implementation. Get approval for important test semantics before using tests as a contract.
+- Test-first: for non-trivial behaviour, write the tests and get them reviewed and approved BEFORE writing the production code they cover. Do not implement first and back-fill tests.
+- Test code is the exception to the minimal-comment rule: label each test with a short comment stating its intent (the behaviour/contract it checks), and structure bodies with `// arrange`, `// act`, `// assert` markers where they apply.
 - Never weaken, delete or alter an approved test merely to make an implementation pass. Explain the issue and ask for review if a test appears incorrect.
 - Every bug fix should include a regression test where practical.
 - Test boundaries, invalid inputs, error paths, invariants and deterministic behaviour—not only happy paths.
@@ -115,17 +117,18 @@ Do not mark work complete if required checks were not run or failed. State the r
 
 ## Documentation and personal engineering journal
 
+- Prefer few, short, human-readable docs over exhaustive ones: lead with the general approach and mechanisms, add detail only where it earns its place. Do not accumulate large, low-signal documents.
+- Capture each feature's design in a single lean doc under `docs/design/` (general approach first, then key decisions and the important details).
+- Reserve `docs/decisions/` ADRs for cross-cutting / project-wide decisions (e.g. build system, language standard); feature-level decisions live in that feature's design doc.
 - Keep `docs/architecture.md` aligned with approved architecture, not speculative plans.
-- Record significant decisions in `docs/decisions/` using the ADR template.
-- Keep feature contracts in `docs/specs/` using the specification template.
 - Maintain `docs/engineering-journal.md` as a human-owned learning record. Claude may draft a proposed entry from work completed, but must label it as a draft and must not invent personal reflections or claim the human learned something they have not confirmed.
 - Journal entries should record the decision, alternatives, evidence, mistakes, trade-offs and what the maintainer can personally explain in an interview.
 
 ## Subagent usage
 
 - Use the systems architect for read-only design exploration and trade-off analysis.
-- Use the test engineer to design and implement tests; it must not change production code.
-- Use the C++ engineer for scoped implementation against an approved spec.
+- Use the test engineer to design and implement tests first; it must not change production code. Tests are reviewed and approved before production code is written.
+- Use the C++ engineer for scoped implementation against an approved design and approved tests; it must not begin before those tests exist and are approved.
 - Use the reviewer for independent, read-only review of the diff against the spec and tests.
 - Use the quant researcher for data/methodology review and research critique, not for unverified claims of profitability.
 - One agent owns production implementation for a given feature at a time. Avoid parallel edits to the same files.
