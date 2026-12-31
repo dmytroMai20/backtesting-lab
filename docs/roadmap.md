@@ -29,7 +29,7 @@ Only M0/M1 are specified; M2–M5 are a roadmap, each needs its own design doc b
 
 1. ✅ Event model + strong types + unit tests.
 2. ✅ `ByteSource` + `ByteReader` (big-endian / 48-bit field readers) + tests.
-3. Framer (BinaryFILE 2-byte length prefix) + truncation handling.
+3. ✅ Framer (BinaryFILE 2-byte length prefix) + truncation handling + tests.
 4. Decoder + Normaliser/Validator for the in-scope messages; malformed policy + diagnostics.
 5. Symbol filter (`stock_locate`) + ordering/monotonicity checks.
 6. Streaming gzip `ByteSource` (zlib); integration smoke over the real ~5 GB sample.
@@ -37,6 +37,7 @@ Only M0/M1 are specified; M2–M5 are a roadmap, each needs its own design doc b
 
 ## Resume here
 
-On branch `market-data-ingestion`. Next: **M1 step 3 — the Framer** (BinaryFILE 2-byte
-length prefix + truncation handling), built on `ByteSource`/`ByteReader`. Follow the
-test-first flow: agree the approach, write and approve tests, then implement.
+On branch `market-data-ingestion`. Next: **M1 step 4 — Decoder + Normaliser/Validator**
+(decode each in-scope ITCH message from a framed payload into the `Event` model, with
+well-formedness validation and the Strict/Lenient malformed policy + diagnostics). Built on
+`Framer` + `ByteReader`. Follow the test-first flow.
